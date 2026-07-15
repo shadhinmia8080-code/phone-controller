@@ -1,0 +1,139 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Phone Controller</title>
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      min-height: 100vh;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      padding: 20px;
+    }
+
+    .container {
+      background: white;
+      padding: 40px;
+      border-radius: 15px;
+      box-shadow: 0 10px 40px rgba(0,0,0,0.3);
+      text-align: center;
+      max-width: 500px;
+    }
+
+    h1 {
+      color: #667eea;
+      margin-bottom: 20px;
+      font-size: 2.5em;
+    }
+
+    p {
+      color: #666;
+      margin-bottom: 30px;
+      line-height: 1.6;
+    }
+
+    .links {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 15px;
+    }
+
+    a {
+      display: block;
+      padding: 15px 30px;
+      border-radius: 8px;
+      text-decoration: none;
+      font-weight: bold;
+      font-size: 1.1em;
+      transition: all 0.3s ease;
+    }
+
+    .btn-admin {
+      background: #667eea;
+      color: white;
+    }
+
+    .btn-admin:hover {
+      background: #5568d3;
+      transform: translateY(-2px);
+      box-shadow: 0 5px 20px rgba(102, 126, 234, 0.4);
+    }
+
+    .btn-info {
+      background: #764ba2;
+      color: white;
+    }
+
+    .btn-info:hover {
+      background: #6a4193;
+      transform: translateY(-2px);
+      box-shadow: 0 5px 20px rgba(118, 75, 162, 0.4);
+    }
+
+    .features {
+      margin-top: 40px;
+      text-align: left;
+      background: #f5f5f5;
+      padding: 20px;
+      border-radius: 8px;
+    }
+
+    .features h3 {
+      color: #333;
+      margin-bottom: 15px;
+    }
+
+    .features ul {
+      list-style: none;
+      color: #666;
+    }
+
+    .features li {
+      margin: 8px 0;
+      padding-left: 25px;
+      position: relative;
+    }
+
+    .features li:before {
+      content: "✓";
+      position: absolute;
+      left: 0;
+      color: #4CAF50;
+      font-weight: bold;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <h1>📱 Phone Controller</h1>
+    <p>Control your Android devices from anywhere with our powerful admin panel</p>
+    
+    <div class="links">
+      <a href="/admin" class="btn-admin">🎛️ Go to Admin Panel</a>
+      <a href="#" class="btn-info">📚 Documentation</a>
+    </div>
+
+    <div class="features">
+      <h3>🚀 Features</h3>
+      <ul>
+        <li>Real-time device control</li>
+        <li>Screenshot capture</li>
+        <li>Volume control</li>
+        <li>Navigation control (Back, Home, Recents)</li>
+        <li>Device lock</li>
+        <li>Multiple device support</li>
+      </ul>
+    </div>
+  </div>
+</body>
+</html>
