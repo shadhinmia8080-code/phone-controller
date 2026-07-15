@@ -1,0 +1,413 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>📱 Phone Controller - Admin Panel</title>
+    <script src="https://cdn.socket.io/4.7.2/socket.io.min.js"></script>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1600px;
+            margin: 0 auto;
+        }
+
+        .header {
+            text-align: center;
+            color: white;
+            margin-bottom: 30px;
+        }
+
+        .header h1 {
+            font-size: 2.5em;
+            margin-bottom: 10px;
+        }
+
+        .connection-status {
+            display: inline-block;
+            padding: 10px 20px;
+            background: rgba(255, 255, 255, 0.2);
+            border-radius: 20px;
+            margin-top: 10px;
+            border: 2px solid rgba(255, 255, 255, 0.3);
+        }
+
+        .status-dot {
+            display: inline-block;
+            width: 10px;
+            height: 10px;
+            background: #4CAF50;
+            border-radius: 50%;
+            margin-right: 8px;
+            animation: pulse 2s infinite;
+        }
+
+        @keyframes pulse {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.5; }
+        }
+
+        .main-grid {
+            display: grid;
+            grid-template-columns: 350px 1fr;
+            gap: 20px;
+        }
+
+        .devices-panel {
+            background: white;
+            border-radius: 12px;
+            padding: 20px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
+            max-height: 80vh;
+            overflow-y: auto;
+        }
+
+        .devices-panel h2 {
+            color: #667eea;
+            margin-bottom: 20px;
+            font-size: 1.3em;
+        }
+
+        .device-item {
+            background: #f5f5f5;
+            padding: 15px;
+            border-radius: 8px;
+            margin-bottom: 10px;
+            cursor: pointer;
+            transition: all 0.3s;
+            border-left: 4px solid #667eea;
+        }
+
+        .device-item:hover {
+            background: #efefef;
+            transform: translateX(5px);
+        }
+
+        .device-item.active {
+            background: #667eea;
+            color: white;
+        }
+
+        .device-name {
+            font-weight: 600;
+            margin-bottom: 5px;
+        }
+
+        .device-info {
+            font-size: 0.85em;
+            opacity: 0.7;
+        }
+
+        .control-panel {
+            background: white;
+            border-radius: 12px;
+            padding: 30px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
+        }
+
+        .control-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 30px;
+            padding-bottom: 20px;
+            border-bottom: 2px solid #f0f0f0;
+        }
+
+        .control-header h2 {
+            color: #667eea;
+            font-size: 1.8em;
+        }
+
+        .screen-container {
+            background: #f5f5f5;
+            border-radius: 8px;
+            padding: 20px;
+            margin-bottom: 30px;
+            text-align: center;
+            min-height: 400px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .screen-preview {
+            max-width: 100%;
+            max-height: 400px;
+            border-radius: 8px;
+            object-fit: contain;
+        }
+
+        .screenshot-loading {
+            color: #999;
+        }
+
+        .controls-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(100px, 1fr));
+            gap: 12px;
+            margin-top: 30px;
+            padding-top: 30px;
+            border-top: 2px solid #f0f0f0;
+        }
+
+        .control-btn {
+            padding: 12px;
+            border: none;
+            border-radius: 8px;
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            color: white;
+            cursor: pointer;
+            font-weight: 600;
+            transition: all 0.3s;
+            box-shadow: 0 4px 15px rgba(102, 126, 234, 0.3);
+        }
+
+        .control-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(102, 126, 234, 0.4);
+        }
+
+        .control-btn:active {
+            transform: translateY(0);
+        }
+
+        .no-device {
+            text-align: center;
+            color: #999;
+            padding: 50px 20px;
+        }
+
+        .device-stats {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 15px;
+            margin-bottom: 30px;
+        }
+
+        .stat-box {
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            color: white;
+            padding: 20px;
+            border-radius: 8px;
+            text-align: center;
+        }
+
+        .stat-number {
+            font-size: 2em;
+            font-weight: bold;
+        }
+
+        .stat-label {
+            font-size: 0.9em;
+            opacity: 0.8;
+        }
+
+        @media (max-width: 1200px) {
+            .main-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        @media (max-width: 768px) {
+            .controls-grid {
+                grid-template-columns: repeat(2, 1fr);
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>📱 Phone Controller Admin Panel</h1>
+            <p>Control all your connected devices</p>
+            <div class="connection-status">
+                <span class="status-dot"></span>
+                <span>Connected to Server</span>
+            </div>
+        </div>
+
+        <div class="main-grid">
+            <!-- Devices List -->
+            <div class="devices-panel">
+                <h2>📱 Connected Devices</h2>
+                <div id="devicesList">
+                    <div style="text-align: center; color: #999; padding: 20px;">
+                        ⏳ Waiting for devices...
+                    </div>
+                </div>
+            </div>
+
+            <!-- Control Panel -->
+            <div class="control-panel">
+                <div class="control-header">
+                    <h2 id="deviceName">📱 Select a Device</h2>
+                </div>
+
+                <div class="device-stats">
+                    <div class="stat-box">
+                        <div class="stat-number" id="totalDevices">0</div>
+                        <div class="stat-label">Connected Devices</div>
+                    </div>
+                    <div class="stat-box">
+                        <div class="stat-number" id="activeDevice">0</div>
+                        <div class="stat-label">Active Control</div>
+                    </div>
+                </div>
+
+                <div id="controlContent">
+                    <div class="no-device">
+                        <p>👆 Select a device from the list to start controlling</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const socket = io();
+        let selectedDevice = null;
+        let devices = [];
+
+        socket.on('connect', () => {
+            console.log('✓ Connected to server');
+        });
+
+        socket.on('devices-updated', (data) => {
+            devices = data.devices || [];
+            updateDevicesList();
+            updateStats();
+        });
+
+        socket.on('device-connected', (data) => {
+            console.log('✓ New device connected:', data.device.name);
+            if (!devices.find(d => d.id === data.device.id)) {
+                devices.push(data.device);
+            }
+            updateDevicesList();
+            updateStats();
+        });
+
+        socket.on('device-disconnected', (data) => {
+            console.log('✗ Device disconnected:', data.deviceName);
+            devices = devices.filter(d => d.id !== data.deviceId);
+            if (selectedDevice && selectedDevice.id === data.deviceId) {
+                selectedDevice = null;
+                resetControlPanel();
+            }
+            updateDevicesList();
+            updateStats();
+        });
+
+        socket.on('screenshot-update', (data) => {
+            if (selectedDevice && selectedDevice.id === data.deviceId) {
+                const img = document.createElement('img');
+                img.src = 'data:image/jpeg;base64,' + data.image;
+                img.className = 'screen-preview';
+                
+                const container = document.querySelector('.screen-container');
+                container.innerHTML = '';
+                container.appendChild(img);
+            }
+        });
+
+        function updateDevicesList() {
+            const list = document.getElementById('devicesList');
+            
+            if (devices.length === 0) {
+                list.innerHTML = '<div style="text-align: center; color: #999; padding: 20px;">⏳ Waiting for devices...</div>';
+                return;
+            }
+
+            list.innerHTML = devices.map(device => `
+                <div class="device-item ${selectedDevice && selectedDevice.id === device.id ? 'active' : ''}" 
+                     onclick="selectDevice('${device.id}', '${device.name}', '${device.socketId}')">
+                    <div class="device-name">📱 ${device.name}</div>
+                    <div class="device-info">ID: ${device.id.substring(0, 8)}...</div>
+                    <div class="device-info">Status: Connected ✓</div>
+                </div>
+            `).join('');
+        }
+
+        function selectDevice(deviceId, deviceName, socketId) {
+            selectedDevice = { id: deviceId, name: deviceName, socketId: socketId };
+            document.getElementById('deviceName').textContent = `📱 ${deviceName}`;
+            document.getElementById('activeDevice').textContent = '1';
+            
+            const controlContent = document.getElementById('controlContent');
+            controlContent.innerHTML = `
+                <div class="screen-container">
+                    <div class="screenshot-loading">
+                        <div style="display: inline-block; width: 40px; height: 40px; border: 4px solid #e0e0e0; border-top: 4px solid #667eea; border-radius: 50%; animation: spin 1s linear infinite;"></div>
+                        <p style="margin-top: 15px;">Waiting for screenshot...</p>
+                    </div>
+                </div>
+
+                <div class="controls-grid">
+                    <button class="control-btn" onclick="sendCommand('volume-up')">🔊 Vol+</button>
+                    <button class="control-btn" onclick="sendCommand('home')">🏠 Home</button>
+                    <button class="control-btn" onclick="sendCommand('volume-down')">🔉 Vol-</button>
+                    <button class="control-btn" onclick="sendCommand('back')">← Back</button>
+                    <button class="control-btn" onclick="sendCommand('power')">⏻ Power</button>
+                    <button class="control-btn" onclick="sendCommand('recent')">📋 Recent</button>
+                </div>
+            `;
+
+            updateDevicesList();
+            
+            // Request screenshot
+            setTimeout(() => {
+                sendCommand('screenshot');
+            }, 500);
+        }
+
+        function sendCommand(action) {
+            if (!selectedDevice) {
+                alert('No device selected');
+                return;
+            }
+
+            socket.emit('execute-command', {
+                socketId: selectedDevice.socketId,
+                action: action
+            });
+
+            console.log('→ Command sent:', action);
+        }
+
+        function updateStats() {
+            document.getElementById('totalDevices').textContent = devices.length;
+        }
+
+        function resetControlPanel() {
+            document.getElementById('deviceName').textContent = '📱 Select a Device';
+            document.getElementById('activeDevice').textContent = '0';
+            document.getElementById('controlContent').innerHTML = `
+                <div class="no-device">
+                    <p>👆 Select a device from the list to start controlling</p>
+                </div>
+            `;
+        }
+
+        // Request devices on load
+        socket.emit('get-devices');
+
+        // Auto refresh
+        setInterval(() => {
+            socket.emit('ping');
+        }, 5000);
+    </script>
+</body>
+</html>
